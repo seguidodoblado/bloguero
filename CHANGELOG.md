@@ -5,6 +5,14 @@ en este archivo.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Pruebas automáticas de la interfaz** sobre la ventana real, en un proceso aislado (sin red, con servidor X, bus D-Bus y HOME temporales) y en un job propio de la CI. Cierra #22.
+
+### Corregido
+
+- **Un cambio solo de formato** (negrita, cita, enlace, color…) ya se guarda en la caché local: antes se perdía al cerrar sin haber escrito nada.
+
 ## [0.1.13] - 2026-11-17
 
 ### Corregido

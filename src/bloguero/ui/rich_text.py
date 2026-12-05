@@ -91,6 +91,10 @@ class RichTextEditor(Gtk.Box):
         self.buffer = self.text_view.get_buffer()
         _setup_tags(self.buffer)
         self.buffer.connect("changed", lambda _b: self._on_changed())
+        # Aplicar o quitar formato no emite «changed». Con connect_after se avisa cuando la etiqueta ya
+        # está puesta o quitada.
+        for signal in ("apply-tag", "remove-tag"):
+            self.buffer.connect_after(signal, lambda *_args: self._on_changed())
 
         self.append(self._build_toolbar())
 

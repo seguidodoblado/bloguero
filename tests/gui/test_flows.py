@@ -1,0 +1,304 @@
+"""Flujos principales sobre la ventana real. No se ejecutan sueltos: los lanza tests/test_gui.py."""
+import subprocess
+
+import pytest
+from conftest import button, click, descendants, new_window, pump, settle, texts, visible_windows
+from fakes import post
+from gi.repository import Gtk
+
+from bloguero import settings
+from bloguero.models import Blog
+from bloguero.store import Store
+
+
+def listed(window) -> list[str]:
+    return sorted(row[1] for row in window._post_list._store)
+
+
+def select(window, title: str):
+    view = window._post_list._view
+    row = next(r for r in view.get_model() if r[1] == title)
+    view.get_selection().select_iter(row.iter)
+    settle()
+
+
+def entries(window) -> dict[str, Gtk.Entry]:
+    return {w.get_placeholder_text(): w for w in descendants(window._editor)
+            if isinstance(w, Gtk.Entry) and w.get_placeholder_text()}
+
+
+def set_title(window, title: str):
+    entries(window)["Título de la entrada"].set_text(title)
+
+
+def cached(post_id: str):
+    reader = Store()
+    try:
+        return reader.get_post(post_id)
+    finally:
+        reader.close()
+
+
+def fill_cache(*posts):
+    writer = Store()
+    writer.save_blogs([Blog("b1", "Primer blog", "https://uno.invalid")])
+    for item in posts:
+        writer.save_post(item)
+    writer.close()
+
+
+@pytest.fixture
+def online(open_window, sign_in):
+    sign_in()
+    window = open_window()
+    assert listed(window) == ["Borrador", "Publicada"]
+    return window
+
+
+def answer(window, action, label: str | None = None) -> str:
+    """Ejecuta `action`, espera su diálogo, pulsa `label` (sin él, su único botón) y devuelve su texto."""
+    before = visible_windows()
+    action()
+    dialog = new_window(before)
+    shown = "\n".join(texts(dialog))
+    if label:
+        click(dialog, label)
+    else:   # el botón de cierre lo pone GTK, en el idioma del sistema
+        [close] = [w for w in descendants(dialog) if isinstance(w, Gtk.Button) and w.get_label()]
+        close.emit("clicked")
+    pump(lambda: not dialog.get_visible(), what="que se cierre el diálogo")
+    settle()
+    return shown
+
+
+# --- Arranque y sesión -------------------------------------------------------
+
+
+def test_starts_on_the_login_screen(open_window, blogger):
+    window = open_window()
+    assert window._stack.get_visible_child_name() == "login"
+    assert button(window._login_view, "Conectar con Google")
+    assert not blogger.writes
+
+
+def test_login_without_oauth_client_shows_the_error(open_window):
+    window = open_window()
+    click(window._login_view, "Conectar con Google")
+    settle()
+    assert any("client_secret.json" in text for text in texts(window._login_view))
+    assert window._stack.get_visible_child_name() == "login"
+
+
+def test_cached_data_without_session_offers_to_connect(open_window, sign_in):
+    fill_cache(post("p1", "Guardada"))
+    window = open_window()
+    assert window._stack.get_visible_child_name() == "main"
+    assert listed(window) == ["Guardada"]
+    assert window._offline_bar.get_visible() and window._connect_button.get_visible()
+
+    sign_in()
+    click(window._offline_bar, "Conectar con Google")
+    settle()
+    assert not window._offline_bar.get_visible()
+    assert listed(window) == ["Borrador", "Publicada"]
+
+
+def test_network_failure_keeps_the_cache(open_window, sign_in, blogger, expected_log):
+    fill_cache(post("p1", "Guardada"))
+    sign_in()
+    blogger.failure = OSError("sin red")
+    window = open_window()
+    assert listed(window) == ["Guardada"]
+    assert window._offline_bar.get_visible() and not window._connect_button.get_visible()
+    expected_log("Falló _login_worker")
+
+
+def test_sync_keeps_unsaved_changes_and_prunes_deleted_posts(open_window, sign_in):
+    fill_cache(post("p1", "Cambio local", dirty=True), post("borrada", "Borrada en la web"))
+    sign_in()
+    window = open_window()
+    assert listed(window) == ["Cambio local", "Publicada"]
+    assert cached("p1").dirty and cached("borrada") is None
+
+
+# --- Navegación y edición ----------------------------------------------------
+
+
+def test_filter_and_change_blog(online):
+    online._post_list._filter_buttons["live"].set_active(False)
+    assert listed(online) == ["Borrador"]
+    online._post_list._filter_buttons["live"].set_active(True)
+
+    online._post_list._blog_dropdown.set_selected(1)
+    settle()
+    assert listed(online) == ["Del segundo"]
+
+
+def test_editing_is_cached_without_touching_the_blog(online, blogger):
+    select(online, "Borrador")
+    assert online._editor.title() == "Borrador" and not cached("p1").dirty
+    set_title(online, "Cambiado")
+    assert cached("p1").title == "Cambiado" and cached("p1").dirty
+    assert not blogger.writes
+
+
+def press(window, tooltip: str):
+    """Selecciona todo el cuerpo y pulsa el botón de formato con ese texto de ayuda."""
+    rich = window._editor._rich_editor
+    rich.buffer.select_range(*rich.buffer.get_bounds())
+    next(w for w in descendants(rich)
+         if isinstance(w, Gtk.Button) and w.get_tooltip_text() == tooltip).emit("clicked")
+
+
+def test_bold_is_saved_to_the_blog(online, blogger):
+    select(online, "Borrador")
+    press(online, "Negrita")
+    click(online._editor, "Guardar borrador")
+    settle()
+    assert blogger.posts["p1"].html == "<p><strong>Texto de Borrador</strong></p>"
+
+
+@pytest.mark.parametrize(
+    ("tooltip", "html"),
+    [("Negrita", "<p><strong>Texto de Borrador</strong></p>"),
+     ("Cita", "<blockquote>Texto de Borrador</blockquote>"),
+     ("Lista con viñetas", "<ul>\n<li>Texto de Borrador</li>\n</ul>")],
+)
+def test_format_only_change_is_cached(online, tooltip, html):
+    select(online, "Borrador")
+    press(online, tooltip)
+    assert cached("p1").dirty and cached("p1").html == html
+
+
+def test_removing_format_is_cached(online):
+    select(online, "Borrador")
+    press(online, "Negrita")
+    press(online, "Negrita")
+    assert cached("p1").html == "<p>Texto de Borrador</p>"
+
+
+def test_opening_a_formatted_post_does_not_mark_it_dirty(online, blogger):
+    blogger.posts["p1"].html = "<h1>Uno</h1>\n<p><strong>dos</strong></p>"
+    online._refresh_posts()
+    select(online, "Borrador")
+    assert not cached("p1").dirty
+
+
+# --- Operaciones sobre el blog -----------------------------------------------
+
+
+def test_new_draft(online, blogger):
+    click(online._editor, "Nueva entrada")
+    set_title(online, "Recién escrita")
+    entries(online)["Etiquetas (separadas por comas)"].set_text("uno, dos")
+    click(online._editor, "Guardar borrador")
+    settle()
+    assert blogger.writes == [("create", "nueva")]
+    assert blogger.posts["nueva"].labels == ["uno", "dos"]
+    assert "Recién escrita" in listed(online)
+
+
+def test_publish_and_revert(online, blogger):
+    select(online, "Borrador")
+    click(online._editor, "Publicar")
+    settle()
+    assert blogger.posts["p1"].status == "live" and cached("p1").status == "live"
+
+    click(online._editor, "Volver a borrador")
+    settle()
+    assert blogger.posts["p1"].status == "draft"
+    assert [action for action, _ in blogger.writes] == ["update", "publish", "revert"]
+
+
+def test_schedule(online, blogger):
+    select(online, "Borrador")
+    online._editor._schedule_check.set_active(True)
+    click(online._editor, "Programar")
+    settle()
+    assert blogger.published_at is not None and blogger.published_at.tzinfo
+    assert blogger.posts["p1"].status == "scheduled"
+
+
+@pytest.mark.parametrize(("label", "deleted"), [("Cancelar", False), ("Borrar", True)])
+def test_delete_asks_first(online, blogger, label, deleted):
+    select(online, "Borrador")
+    shown = answer(online, lambda: click(online._editor, "Borrar"), label)
+    assert "Borrador" in shown
+    assert ("p1" not in blogger.posts) is deleted
+    assert (cached("p1") is None) is deleted
+
+
+@pytest.mark.parametrize(
+    ("label", "title_on_server", "title_in_editor"),
+    [("Cancelar", "En la web", "Mía"), ("Usar la de Blogger", "En la web", "En la web"),
+     ("Mantener la mía", "Mía", "Mía")],
+)
+def test_remote_conflict(online, blogger, label, title_on_server, title_in_editor):
+    select(online, "Borrador")
+    set_title(online, "Mía")
+    blogger.update_post("b1", "p1", "En la web", "<p>otra</p>")
+    blogger.writes.clear()
+    answer(online, lambda: click(online._editor, "Guardar borrador"), label)
+    assert blogger.posts["p1"].title == title_on_server
+    assert online._editor.title() == title_in_editor
+    assert bool(blogger.writes) is (label == "Mantener la mía")
+
+
+def test_save_without_connection(open_window, blogger):
+    fill_cache(post("p1", "Guardada"))
+    window = open_window()
+    select(window, "Guardada")
+    shown = answer(window, lambda: click(window._editor, "Guardar borrador"))
+    assert "Sin conexión" in shown
+    assert not blogger.writes
+
+
+def test_save_error_is_shown_and_changes_survive(online, blogger, expected_log):
+    select(online, "Borrador")
+    set_title(online, "Sin guardar")
+    blogger.failure = OSError("fallo del servidor")
+    # Falla la comprobación de conflicto (solo se registra) y después el guardado
+    shown = answer(online, lambda: click(online._editor, "Guardar borrador"))
+    assert "fallo del servidor" in shown
+    assert cached("p1").title == "Sin guardar" and cached("p1").dirty
+    expected_log("Falló _has_remote_conflict", "Falló _do_save")
+
+
+# --- Ventanas auxiliares -----------------------------------------------------
+
+
+def open_from_menu(window, label: str):
+    menu = next(w for w in descendants(window.get_titlebar()) if isinstance(w, Gtk.MenuButton))
+    menu.popup()
+    before = visible_windows()
+    click(menu.get_popover(), label)
+    return new_window(before)
+
+
+def test_preferences_are_saved_and_the_app_restarts(online, app, monkeypatch):
+    launched, quits = [], []
+    monkeypatch.setattr(subprocess, "Popen", lambda command, **_kwargs: launched.append(command))
+    monkeypatch.setattr(app, "quit", lambda: quits.append(True))
+    preferences = open_from_menu(online, "Preferencias")
+    preferences._language_dropdown.set_selected(2)
+    preferences._theme_dropdown.set_selected(2)
+    click(preferences, "Aplicar y reiniciar")
+    assert settings.read_settings() == {"language": "en", "dark_mode": True}
+    assert launched == [["/proc/self/exe", "-m", "bloguero.app"]] and quits == [True]
+
+
+def test_about_dialog(online):
+    about = open_from_menu(online, "Acerca de Bloguero")
+    assert isinstance(about, Gtk.AboutDialog)
+    assert about.get_license_type() == Gtk.License.GPL_3_0
+    about.destroy()
+
+
+def test_application_activation(app):
+    settings.write_settings({"dark_mode": True})
+    app.activate()
+    settle()
+    window = app.get_active_window()
+    assert window.get_title() == "Bloguero"
+    window.destroy()
+    window._store.close()
