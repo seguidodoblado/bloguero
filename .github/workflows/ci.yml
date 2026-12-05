@@ -44,6 +44,30 @@ jobs:
       - name: pytest
         run: xvfb-run -a .venv/bin/pytest -q -rs
 
+  gui:
+    name: Pruebas de la interfaz
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # Con el Python del sistema, que es el que ve el PyGObject de apt
+      - name: GTK 4, servidor X virtual y bus D-Bus
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-gtk-4.0 python3-googleapi python3-google-auth \
+            python3-google-auth-oauthlib python3-keyring python3-markdown python3-html2text \
+            python3-pytest xvfb xauth dbus-daemon adwaita-icon-theme
+
+      # Las pruebas se aíslan de la red con un espacio de nombres sin privilegios, que Ubuntu 24.04
+      # restringe por AppArmor
+      - name: Permitir espacios de nombres sin privilegios
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: pytest (interfaz)
+        env:
+          BLOGUERO_REQUIRE_GUI: "1"   # aquí, que falte algo es un fallo, no una omisión
+        run: /usr/bin/python3 -m pytest -q -rs tests/test_gui.py
+
   deb:
     name: Paquete .deb y lintian
     runs-on: ubuntu-24.04
