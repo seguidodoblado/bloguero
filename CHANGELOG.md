@@ -5,6 +5,8 @@ en este archivo.
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-05
+
 ### Añadido
 
 - **Pruebas automáticas de la interfaz** sobre la ventana real, en un proceso aislado (sin red, con servidor X, bus D-Bus y HOME temporales) y en un job propio de la CI. Cierra #22.
