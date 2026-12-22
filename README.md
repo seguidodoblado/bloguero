@@ -38,8 +38,8 @@ cuenta de Google y tu propio proyecto en Google Cloud.
 - **Editor enriquecido (WYSIWYG)** nativo en GTK: negrita, cursiva, subrayado, tachado, títulos,
   listas, cita, código, enlaces, color de texto e **imágenes** — sin depender de WebKit.
 - **Subida de imágenes a [Catbox](https://catbox.moe/)** (JPG, JPEG, PNG y GIF, hasta 200 MB): al subir una
-  imagen se inserta su etiqueta `<img>` con vista previa local inmediata; las imágenes externas ya existentes
-  se muestran como marcador sin descargarlas automáticamente. Al hacer clic en una imagen se ajusta, como en
+  imagen se inserta su etiqueta `<img>` con vista previa local, que se conserva en la caché para verla al
+  reabrir la entrada; las demás imágenes externas se muestran como marcador sin descargarlas automáticamente. Al hacer clic en una imagen se ajusta, como en
   Blogger, su tamaño (pequeña, grande, extra grande u original), su alineación (izquierda, centro o derecha),
   el pie de foto y el texto alternativo. En el editor el texto no rodea a la imagen, pero sí en el blog.
 - **Etiquetas** y **programación de publicación** (fecha y hora).
@@ -84,8 +84,8 @@ Google account and your own project in Google Cloud.
 - **Rich editor (WYSIWYG)** native in GTK: bold, italic, underline, strikethrough, titles,
   lists, quote, code, links, text color and **images** — without depending on WebKit.
 - **Image uploads to [Catbox](https://catbox.moe/)** (JPG, JPEG, PNG and GIF, up to 200 MB): uploading an
-  image inserts its `<img>` tag with an immediate local preview; existing external images are shown as a
-  placeholder without downloading them automatically. Clicking an image adjusts, as in Blogger, its size
+  image inserts its `<img>` tag with a local preview, kept in the cache so it shows when you reopen the post;
+  other external images are shown as a placeholder without downloading them automatically. Clicking an image adjusts, as in Blogger, its size
   (small, large, extra large or original), alignment (left, center or right), caption and alt text. In the
   editor the text does not wrap around the image, but it does on the blog.
 - **Tags** and **post schedule** (date and time).

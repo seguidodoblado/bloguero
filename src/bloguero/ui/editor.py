@@ -28,6 +28,7 @@ class EditorView(Gtk.Box):
         on_delete: Callable[[], None],
         on_dirty: Callable[[], None] = lambda: None,
         on_insert_image: Callable[[], None] | None = None,
+        image_path: Callable[[str], str | None] = lambda _src: None,
     ) -> None:
         super().__init__(
             orientation=Gtk.Orientation.VERTICAL,
@@ -66,6 +67,7 @@ class EditorView(Gtk.Box):
         self._rich_editor = RichTextEditor(
             on_changed=self._on_body_changed,
             on_insert_image=on_insert_image,
+            image_path=image_path,
         )
 
         overlay = Gtk.Overlay(vexpand=True)

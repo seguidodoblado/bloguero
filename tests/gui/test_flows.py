@@ -436,3 +436,24 @@ def test_image_options_change_size_alignment_and_caption(online, tmp_path):
     remove.emit("clicked")
     settle()
     assert "<img" not in online._editor.body_html()
+
+
+def test_uploaded_image_keeps_its_local_preview_after_reloading_the_post(online, tmp_path):
+    from bloguero.ui.rich_text import _ImageView
+
+    image = tmp_path / "foto.png"
+    image.write_bytes(_png(800, 400))
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+    html = online._editor.body_html()
+
+    # Se vacía el registro de la sesión: la vista previa solo puede venir de la caché en disco.
+    rich._local_images.clear()
+    rich.set_html(html)
+    settle()
+    [view] = [w for w in descendants(rich.text_view) if isinstance(w, _ImageView)]
+    assert any(isinstance(w, Gtk.Picture) for w in descendants(view))
+    assert online._editor.body_html() == html

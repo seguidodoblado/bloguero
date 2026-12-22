@@ -9,7 +9,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib, Gtk
 
-from bloguero import __version__, session
+from bloguero import __version__, imagecache, session
 from bloguero.api import BloggerClient
 from bloguero.catbox import upload_image
 from bloguero.convert import html_to_markdown
@@ -177,6 +177,7 @@ class MainWindow(Gtk.ApplicationWindow):
             on_delete=self._delete_post,
             on_dirty=self._on_editor_dirty,
             on_insert_image=self._insert_image,
+            image_path=imagecache.lookup,
         )
         paned.set_end_child(self._editor)
         # El panel izquierdo se queda en su ancho fijo (position) al redimensionar la
@@ -377,6 +378,7 @@ class MainWindow(Gtk.ApplicationWindow):
     def _upload_image_worker(self, file_path: str, session_id: int) -> None:
         try:
             url = upload_image(file_path)
+            imagecache.save(file_path, url)  # para ver la imagen al reabrir la entrada, sin red
         except Exception as exc:
             log.exception("Falló _upload_image_worker")
             GLib.idle_add(self._on_image_upload_error, str(exc))

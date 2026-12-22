@@ -23,6 +23,7 @@ Todo queda en tu equipo:
 - El **token de renovación** de Google, en el llavero del sistema (libsecret), nunca en disco en claro.
 - Las **credenciales del cliente OAuth** que tú descargas de Google Cloud, en `~/.config/bloguero/client_secret.json`.
 - La **caché** de blogs y entradas, en `~/.cache/bloguero/bloguero.db`.
+- Una **copia reducida de cada imagen que subes**, en `~/.cache/bloguero/images/`, para mostrarla al reabrir la entrada sin descargarla de nuevo.
 - Un **registro de errores**, en `~/.cache/bloguero/bloguero.log` (solo el tipo de error y su traza, sin el contenido de las entradas ni credenciales).
 - Los **ajustes**, en `~/.config/bloguero/settings.json`.
 
@@ -80,6 +81,7 @@ Everything stays on your computer:
 - The Google **refresh token**, in the system keyring (libsecret), never in clear text on disk.
 - The **OAuth client credentials** that you download from Google Cloud, in `~/.config/bloguero/client_secret.json`.
 - The **cache** of blogs and posts, in `~/.cache/bloguero/bloguero.db`.
+- A **reduced copy of each image you upload**, in `~/.cache/bloguero/images/`, to show it when you reopen the post without downloading it again.
 - An **error log**, in `~/.cache/bloguero/bloguero.log` (only the error type and its traceback, without the content of your posts or credentials).
 - The **settings**, in `~/.config/bloguero/settings.json`.
 

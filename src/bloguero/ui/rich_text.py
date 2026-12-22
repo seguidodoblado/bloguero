@@ -112,9 +112,11 @@ class RichTextEditor(Gtk.Box):
         self,
         on_changed: Callable[[], None] = lambda: None,
         on_insert_image: Callable[[], None] | None = None,
+        image_path: Callable[[str], str | None] = lambda _src: None,
     ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self._on_changed = on_changed
+        self._image_path = image_path  # vista previa local de una imagen ya subida, si la hay
         self._on_insert_image = on_insert_image
         self._local_images: dict[str, str] = {}
         self._image_button: Gtk.Button | None = None
@@ -398,7 +400,7 @@ class RichTextEditor(Gtk.Box):
 
     def _attach_image_widget(self, anchor: Gtk.TextChildAnchor, local_path: str | None = None) -> None:
         info = anchor.img
-        view = _ImageView(info, local_path or self._local_images.get(info.src))
+        view = _ImageView(info, local_path or self._local_images.get(info.src) or self._image_path(info.src))
         click = Gtk.GestureClick()
         click.connect("released", lambda *_args: self._edit_image(anchor, view))
         view.add_controller(click)
@@ -646,6 +648,7 @@ class _ImageView(Gtk.Box):
         label = Gtk.Label(
             label=_("Imagen: {name}").format(name=_short_image_label(self.info.src, self.info.alt)),
             ellipsize=Pango.EllipsizeMode.END,
+            width_chars=24,
             max_width_chars=48,
         )
         label.add_css_class("dim-label")
