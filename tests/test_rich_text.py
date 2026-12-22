@@ -126,3 +126,20 @@ def test_blogger_native_centered_image():
 def test_bare_image_is_not_aligned():
     [info] = _image_infos('<p><img src="https://x.test/a.png"></p>')
     assert info.align is None
+
+
+def test_task_list_roundtrip():
+    html = (
+        '<ul class="task-list" style="list-style: none; padding-left: 0;">\n'
+        "<li>☐ pendiente</li>\n<li>☑ hecha</li>\n</ul>\n<p>Fuera</p>"
+    )
+    assert _roundtrip(html) == html
+
+
+def test_task_list_next_to_other_lists():
+    html = (
+        "<ul>\n<li>uno</li>\n</ul>\n"
+        '<ul class="task-list" style="list-style: none; padding-left: 0;">\n<li>☐ tarea</li>\n</ul>\n'
+        "<ol>\n<li>a</li>\n</ol>"
+    )
+    assert _roundtrip(html) == html

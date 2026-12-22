@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bloguero 0.1.0\n"
 "Report-Msgid-Bugs-To: jose.antonio.seguido@gmail.com\n"
-"POT-Creation-Date: 2026-12-22 13:57+0100\n"
+"POT-Creation-Date: 2026-12-22 15:36+0100\n"
 "PO-Revision-Date: 2026-10-01 16:23+0200\n"
 "Last-Translator: José Antonio Seguido Doblado <jose.antonio.seguido@gmail."
 "com>\n"
@@ -174,117 +174,121 @@ msgstr "Changes are applied by restarting the application."
 msgid "Aplicar y reiniciar"
 msgstr "Apply and restart"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:153
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:163
 msgid "Negrita"
 msgstr "Bold"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:154
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:164
 msgid "Cursiva"
 msgstr "Italic"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:155
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:165
 msgid "Subrayado"
 msgstr "Underline"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:156
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:166
 msgid "Tachado"
 msgstr "Strikethrough"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:161
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:171
 msgid "Título: H1 / H2 / normal"
 msgstr "Heading: H1 / H2 / normal"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:164
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:174
 msgid "Lista con viñetas"
 msgstr "Bulleted list"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:169
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:179
 msgid "Lista numerada"
 msgstr "Numbered list"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:174
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:184
 msgid "Cita"
 msgstr "Quote"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:177
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:189
+msgid "Lista de tareas"
+msgstr "Task list"
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:193
 msgid "Código"
 msgstr "Code"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:178
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:195
 msgid "Enlace"
 msgstr "Link"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:182
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:199
 msgid "Color de texto"
 msgstr "Text color"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:188
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:205
 msgid "Insertar imagen"
 msgstr "Insert image"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:199
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:216
 msgid "Subiendo imagen…"
 msgstr "Uploading image…"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:324
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:373
 msgid "Insertar"
 msgstr "Insert"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:445
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
 msgid "Pequeña"
 msgstr "Small"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:445
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
 msgid "Grande"
 msgstr "Large"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:445
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
 msgid "Extra grande"
 msgstr "Extra large"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:445
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
 msgid "Original"
 msgstr "Original size"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:451
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:511
 msgid "Tamaño"
 msgstr "Size"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:454
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:514
 msgid "Izquierda"
 msgstr "Left"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:455
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:515
 msgid "Centro"
 msgstr "Center"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:456
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:516
 msgid "Derecha"
 msgstr "Right"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:459
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:519
 msgid "Alineación"
 msgstr "Alignment"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:469
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:477
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:529
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:537
 msgid "Pie de foto"
 msgstr "Caption"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:479
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:486
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:539
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:546
 msgid "Texto alternativo"
 msgstr "Alt text"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:488
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:548
 msgid "Quitar imagen"
 msgstr "Remove image"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:609
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:667
 msgid "Haz clic para ajustar la imagen"
 msgstr "Click to adjust the image"
 
-#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:649
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:700
 #, python-brace-format
 msgid "Imagen: {name}"
 msgstr "Image: {name}"

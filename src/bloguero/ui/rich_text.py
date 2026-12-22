@@ -61,8 +61,13 @@ H2 = "h2"
 QUOTE = "quote"
 BULLET = "bullet"
 NUMBERED = "numbered"
+TASK = "task"
 
-_BLOCK_TAGS = (H1, H2, QUOTE, BULLET, NUMBERED)
+# Marcas de la lista de tareas. Van en el propio texto (no son casillas HTML), para que se vean igual en
+# cualquier tema de Blogger.
+TASK_OPEN, TASK_DONE = "☐", "☑"
+
+_BLOCK_TAGS = (H1, H2, QUOTE, BULLET, NUMBERED, TASK)
 _INLINE_TAGS = (BOLD, ITALIC, UNDERLINE, STRIKETHROUGH, CODE)
 
 _LINK_COLOR = Gdk.RGBA()
@@ -84,6 +89,7 @@ def _setup_tags(buffer: Gtk.TextBuffer) -> None:
     buffer.create_tag(QUOTE, style=Pango.Style.ITALIC, left_margin=24, foreground="#9a9996")
     buffer.create_tag(BULLET, left_margin=24)
     buffer.create_tag(NUMBERED, left_margin=24)
+    buffer.create_tag(TASK, left_margin=24)
     buffer.create_tag(_ALIGN_TAGS[ALIGN_CENTER], justification=Gtk.Justification.CENTER)
     buffer.create_tag(_ALIGN_TAGS[ALIGN_RIGHT], justification=Gtk.Justification.RIGHT)
 
@@ -139,6 +145,10 @@ class RichTextEditor(Gtk.Box):
         for signal in ("apply-tag", "remove-tag"):
             self.buffer.connect_after(signal, lambda *_args: self._on_changed())
 
+        task_click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
+        task_click.connect("released", lambda _g, _n, x, y: self._toggle_task_at(x, y))
+        self.text_view.add_controller(task_click)
+
         self.append(self._build_toolbar())
 
         scroller = Gtk.ScrolledWindow(vexpand=True)
@@ -174,7 +184,14 @@ class RichTextEditor(Gtk.Box):
                 "format-indent-more-symbolic", None, _("Cita"), lambda: self._toggle_block(QUOTE)
             )
         )
-        toolbar.append(self._make_button(None, "<>", _("Código"), lambda: self._toggle_inline(CODE)))
+        toolbar.append(
+            self._make_button(
+                "selection-mode-symbolic", None, _("Lista de tareas"), self._toggle_task_list,
+            )
+        )
+        toolbar.append(
+            self._make_button("utilities-terminal-symbolic", None, _("Código"), lambda: self._toggle_inline(CODE))
+        )
         toolbar.append(self._make_button("insert-link-symbolic", None, _("Enlace"), self._apply_link))
 
         toolbar.append(
@@ -268,6 +285,38 @@ class RichTextEditor(Gtk.Box):
 
     def _toggle_numbered_list(self) -> None:
         self._toggle_list(NUMBERED, marker=None)
+
+    def _toggle_task_list(self) -> None:
+        self._toggle_list(TASK, marker=f"{TASK_OPEN} ")
+
+    def _toggle_task_at(self, x: float, y: float) -> bool:
+        """Marca o desmarca la tarea cuya casilla está en (x, y) de la vista. Devuelve si hubo una."""
+        bx, by = self.text_view.window_to_buffer_coords(Gtk.TextWindowType.WIDGET, round(x), round(y))
+        found, it = self.text_view.get_iter_at_location(bx, by)
+        if not found:
+            return False
+        line_start = it.copy()
+        line_start.set_line_offset(0)
+        task = self.buffer.get_tag_table().lookup(TASK)
+        mark = line_start.get_char()
+        if not line_start.has_tag(task) or mark not in (TASK_OPEN, TASK_DONE):
+            return False
+        box = self.text_view.get_iter_location(line_start)
+        if not box.x <= bx <= box.x + box.width * 2:  # solo si se pulsa sobre la propia casilla
+            return False
+        end = line_start.copy()
+        end.forward_char()
+        offset = line_start.get_offset()
+        new_mark = TASK_OPEN if mark == TASK_DONE else TASK_DONE
+        self.buffer.begin_user_action()
+        self.buffer.delete(line_start, end)
+        self.buffer.insert(self.buffer.get_iter_at_offset(offset), new_mark)
+        # El carácter nuevo no hereda la etiqueta de bloque: se la ponemos.
+        self.buffer.apply_tag(
+            task, self.buffer.get_iter_at_offset(offset), self.buffer.get_iter_at_offset(offset + 1)
+        )
+        self.buffer.end_user_action()
+        return True
 
     def _toggle_list(self, tag_name: str, marker: str | None) -> None:
         start, end = self._line_bounds()
@@ -669,7 +718,7 @@ class _ImageView(Gtk.Box):
 
 
 def _strip_list_marker(line: str) -> str:
-    if line.startswith("• "):
+    if line.startswith(("• ", f"{TASK_OPEN} ", f"{TASK_DONE} ")):
         return line[2:]
     stripped = line.lstrip("0123456789")
     if stripped.startswith(". ") and stripped != line:
@@ -680,6 +729,10 @@ def _strip_list_marker(line: str) -> str:
 # --- Serialización TextBuffer -> HTML --------------------------------------
 
 
+_LIST_CLOSE = {"ul": "</ul>", "ol": "</ol>", "task": "</ul>"}
+_TASK_LIST_OPEN = '<ul class="task-list" style="list-style: none; padding-left: 0;">'
+
+
 def buffer_to_html(buffer: Gtk.TextBuffer) -> str:
     start, end = buffer.get_bounds()
     full_text = buffer.get_slice(start, end, True)
@@ -687,10 +740,12 @@ def buffer_to_html(buffer: Gtk.TextBuffer) -> str:
 
     blocks: list[str] = []
     line_offset = 0
-    open_list: str | None = None  # "ul" | "ol" | None
+    open_list: str | None = None  # "ul" | "ol" | "task" | None
 
     table = buffer.get_tag_table()
-    h1, h2, quote, bullet, numbered = (table.lookup(n) for n in (H1, H2, QUOTE, BULLET, NUMBERED))
+    h1, h2, quote, bullet, numbered, task = (
+        table.lookup(n) for n in (H1, H2, QUOTE, BULLET, NUMBERED, TASK)
+    )
 
     for line in lines:
         line_start = buffer.get_iter_at_offset(line_offset)
@@ -699,13 +754,13 @@ def buffer_to_html(buffer: Gtk.TextBuffer) -> str:
 
         if not line.strip():
             if open_list:
-                blocks.append(f"</{open_list}>")
+                blocks.append(_LIST_CLOSE[open_list])
                 open_list = None
             continue
 
         if line == OBJ_REPLACEMENT_CHAR and hasattr(line_start.get_child_anchor(), "img"):
             if open_list:
-                blocks.append(f"</{open_list}>")
+                blocks.append(_LIST_CLOSE[open_list])
                 open_list = None
             blocks.append(_image_block_html(line_start.get_child_anchor().img, _href_of(line_start.get_tags())))
             continue
@@ -714,43 +769,50 @@ def buffer_to_html(buffer: Gtk.TextBuffer) -> str:
 
         if line_start.has_tag(h1):
             if open_list:
-                blocks.append(f"</{open_list}>")
+                blocks.append(_LIST_CLOSE[open_list])
                 open_list = None
             blocks.append(f"<h1>{inline_html}</h1>")
         elif line_start.has_tag(h2):
             if open_list:
-                blocks.append(f"</{open_list}>")
+                blocks.append(_LIST_CLOSE[open_list])
                 open_list = None
             blocks.append(f"<h2>{inline_html}</h2>")
         elif line_start.has_tag(quote):
             if open_list:
-                blocks.append(f"</{open_list}>")
+                blocks.append(_LIST_CLOSE[open_list])
                 open_list = None
             blocks.append(f"<blockquote>{inline_html}</blockquote>")
         elif line_start.has_tag(bullet):
             if open_list != "ul":
                 if open_list:
-                    blocks.append(f"</{open_list}>")
+                    blocks.append(_LIST_CLOSE[open_list])
                 blocks.append("<ul>")
                 open_list = "ul"
             item_html = _inline_runs_to_html(buffer, line_start, line_end, skip_prefix="• ")
             blocks.append(f"<li>{item_html}</li>")
+        elif line_start.has_tag(task):
+            if open_list != "task":
+                if open_list:
+                    blocks.append(_LIST_CLOSE[open_list])
+                blocks.append(_TASK_LIST_OPEN)
+                open_list = "task"
+            blocks.append(f"<li>{inline_html}</li>")
         elif line_start.has_tag(numbered):
             if open_list != "ol":
                 if open_list:
-                    blocks.append(f"</{open_list}>")
+                    blocks.append(_LIST_CLOSE[open_list])
                 blocks.append("<ol>")
                 open_list = "ol"
             item_html = _inline_runs_to_html(buffer, line_start, line_end, strip_numbered=True)
             blocks.append(f"<li>{item_html}</li>")
         else:
             if open_list:
-                blocks.append(f"</{open_list}>")
+                blocks.append(_LIST_CLOSE[open_list])
                 open_list = None
             blocks.append(f"<p>{inline_html}</p>")
 
     if open_list:
-        blocks.append(f"</{open_list}>")
+        blocks.append(_LIST_CLOSE[open_list])
 
     return "\n".join(blocks)
 
@@ -1011,7 +1073,7 @@ class _HTMLToBuffer(HTMLParser):
             if rgba.parse(active_color):
                 color_tag = self.buffer.create_tag(None, foreground_rgba=rgba)
                 self.buffer.apply_tag(color_tag, start_it, end_it)
-        if self._block in (H1, H2, QUOTE, BULLET, NUMBERED):
+        if self._block in (H1, H2, QUOTE, BULLET, NUMBERED, TASK):
             tag = self.table.lookup(self._block)
             self.buffer.apply_tag(tag, start_it, end_it)
 
@@ -1062,12 +1124,14 @@ class _HTMLToBuffer(HTMLParser):
         elif tag == "blockquote":
             self._start_block(QUOTE)
         elif tag == "ul":
-            self._list_kind = "ul"
+            self._list_kind = "task" if "task-list" in classes else "ul"
         elif tag == "ol":
             self._list_kind = "ol"
             self._list_index = 0
         elif tag == "li":
-            if self._list_kind == "ol":
+            if self._list_kind == "task":
+                self._start_block(TASK)  # la marca ☐ / ☑ ya viene en el texto del elemento
+            elif self._list_kind == "ol":
                 self._list_index += 1
                 self._start_block(NUMBERED)
                 self._insert(f"{self._list_index}. ")

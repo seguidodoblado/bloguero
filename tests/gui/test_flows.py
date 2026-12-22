@@ -500,3 +500,27 @@ def test_saving_does_not_load_another_post_into_the_editor(open_window, sign_in,
     assert not loads, loads
     assert window._editor.title() == "Borrador"
     assert window._current_post.id == "p1"
+
+
+def test_task_list_can_be_created_and_ticked(online):
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.set_text("Comprar pan")
+    rich.buffer.place_cursor(rich.buffer.get_start_iter())
+
+    rich._toggle_task_list()
+    assert '<li>☐ Comprar pan</li>' in online._editor.body_html()
+
+    # Un clic sobre la casilla la marca; otro, la desmarca.
+    def click_box():
+        rect = rich.text_view.get_iter_location(rich.buffer.get_start_iter())
+        x, y = rich.text_view.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, rect.x + 2, rect.y + 2)
+        assert rich._toggle_task_at(x, y)
+
+    click_box()
+    assert '<li>☑ Comprar pan</li>' in online._editor.body_html()
+    click_box()
+    assert '<li>☐ Comprar pan</li>' in online._editor.body_html()
+
+    rich._toggle_task_list()   # al repetir, vuelve a texto normal
+    assert online._editor.body_html() == "<p>Comprar pan</p>"

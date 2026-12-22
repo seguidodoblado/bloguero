@@ -36,7 +36,8 @@ cuenta de Google y tu propio proyecto en Google Cloud.
 - **Lista y filtra** las entradas por estado: publicadas, borradores, programadas.
 - **Crea, edita, publica y borra** entradas, y vuelve a pasar una publicada a borrador.
 - **Editor enriquecido (WYSIWYG)** nativo en GTK: negrita, cursiva, subrayado, tachado, títulos,
-  listas, cita, código, enlaces, color de texto e **imágenes** — sin depender de WebKit.
+  listas (con viñetas, numeradas y de tareas con casillas ☐/☑ que se marcan con un clic), cita, código,
+  enlaces, color de texto e **imágenes** — sin depender de WebKit.
 - **Subida de imágenes a [Catbox](https://catbox.moe/)** (JPG, JPEG, PNG y GIF, hasta 200 MB): al subir una
   imagen se inserta su etiqueta `<img>` con vista previa local, que se conserva en la caché para verla al
   reabrir la entrada; las demás imágenes externas se muestran como marcador sin descargarlas automáticamente. Al hacer clic en una imagen se ajusta, como en
@@ -82,7 +83,8 @@ Google account and your own project in Google Cloud.
 - **List and filter** entries by status: published, draft, scheduled.
 - **Create, edit, publish and delete** entries, and convert a published one to draft again.
 - **Rich editor (WYSIWYG)** native in GTK: bold, italic, underline, strikethrough, titles,
-  lists, quote, code, links, text color and **images** — without depending on WebKit.
+  lists (bulleted, numbered and task lists with ☐/☑ boxes you tick with a click), quote, code, links, text
+  color and **images** — without depending on WebKit.
 - **Image uploads to [Catbox](https://catbox.moe/)** (JPG, JPEG, PNG and GIF, up to 200 MB): uploading an
   image inserts its `<img>` tag with a local preview, kept in the cache so it shows when you reopen the post;
   other external images are shown as a placeholder without downloading them automatically. Clicking an image adjusts, as in Blogger, its size
