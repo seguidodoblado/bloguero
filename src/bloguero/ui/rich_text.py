@@ -407,11 +407,19 @@ class RichTextEditor(Gtk.Box):
         self.text_view.add_child_at_anchor(view, anchor)
 
     def _edit_image(self, anchor: Gtk.TextChildAnchor, view: _ImageView) -> None:
-        # El popover se crea una vez por imagen y se reutiliza: crearlo y destruirlo en cada clic dentro de
-        # un hijo del TextView provoca avisos de GTK («snapshot GtkPopover without a current allocation»).
-        if view.popover is None:
-            view.popover = self._build_image_popover(anchor, view)
-        view.popover.popup()
+        # El popover cuelga del TextView, no de la imagen, y apunta a donde estaba la imagen al abrirlo.
+        # Colgado de la imagen se movía y parpadeaba cada vez que un ajuste (tamaño, pie de foto) la
+        # redimensionaba, y GTK avisaba de que pintaba un popover sin asignación.
+        popover = self._build_image_popover(anchor, view)
+        popover.set_parent(self.text_view)
+        position = view.translate_coordinates(self.text_view, 0, 0)
+        if position is not None:
+            rect = Gdk.Rectangle()
+            rect.x, rect.y = round(position[0]), round(position[1])
+            rect.width, rect.height = view.get_width(), view.get_height()
+            popover.set_pointing_to(rect)
+        popover.connect("closed", lambda _p: GLib.idle_add(popover.unparent))
+        popover.popup()
 
     def _build_image_popover(self, anchor: Gtk.TextChildAnchor, view: _ImageView) -> Gtk.Popover:
         """Popover con tamaño, alineación, pie de foto y texto alternativo (como el de Blogger)."""
@@ -491,7 +499,6 @@ class RichTextEditor(Gtk.Box):
 
         popover = Gtk.Popover()
         popover.set_child(box)
-        popover.set_parent(view)
 
         def on_remove(*_args) -> None:
             popover.popdown()
@@ -605,7 +612,6 @@ class _ImageView(Gtk.Box):
         if self._natural and info.aspect is None:
             info.aspect = self._natural[1] / self._natural[0]
         self._picture: Gtk.Picture | None = None
-        self.popover: Gtk.Popover | None = None
         hint = _("Haz clic para ajustar la imagen")
         self.set_tooltip_text(f"{info.src}\n{hint}")
 
@@ -622,13 +628,6 @@ class _ImageView(Gtk.Box):
         self._caption.add_css_class("caption")
         self.append(self._caption)
         self.refresh()
-
-    def do_dispose(self) -> None:
-        # Un widget que hace set_parent de un popover debe soltarlo al destruirse.
-        if self.popover is not None:
-            self.popover.unparent()
-            self.popover = None
-        Gtk.Box.do_dispose(self)
 
     @property
     def natural_width(self) -> int | None:

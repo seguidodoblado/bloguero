@@ -413,7 +413,7 @@ def test_image_options_change_size_alignment_and_caption(online, tmp_path):
     )
     rich._edit_image(anchor, view)
     settle()
-    popover = next(w for w in descendants(view) if isinstance(w, Gtk.Popover))
+    popover = next(w for w in descendants(rich.text_view) if isinstance(w, Gtk.Popover))
 
     def by_label(label):
         return next(w for w in descendants(popover) if isinstance(w, Gtk.ToggleButton) and w.get_label() == label)
