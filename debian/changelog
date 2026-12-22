@@ -1,3 +1,16 @@
+bloguero (0.2.0-1) noble; urgency=medium
+
+  * New feature: upload images to Catbox (JPG, JPEG, PNG, GIF; up to 200
+    MB), insert them in the editor, and adjust their size, alignment,
+    caption and alt text by clicking them. A local reduced preview is
+    cached so it shows when reopening the entry offline.
+  * Add task lists (checkboxes ticked with a click) to the rich editor;
+    the code button now uses a terminal icon.
+  * Fix: after saving, repopulating the entry list could end up loading
+    a different entry in the editor, losing its inserted image.
+
+ -- José Antonio Seguido Doblado <jose.antonio.seguido@gmail.com>  Tue, 22 Dec 2026 16:01:22 +0100
+
 bloguero (0.1.14-1) noble; urgency=medium
 
   * Fix: a formatting-only change (bold, quote, link, colour...) is now

@@ -5,6 +5,8 @@ en este archivo.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
 ### Añadido
 
 - **Imágenes en el editor**: se pueden subir a [Catbox](https://catbox.moe/) (JPG, JPEG, PNG o GIF, hasta 200 MB) e insertarlas en la entrada. Al hacer clic en una imagen se ajusta su tamaño (pequeña, grande, extra grande u original), alineación (izquierda, centro o derecha), pie de foto y texto alternativo, con un popover reutilizable. Se guarda una vista previa local reducida en la caché para mostrarla al reabrir la entrada sin descargarla de nuevo; las imágenes externas que no se subieron desde la app se muestran como marcador.
