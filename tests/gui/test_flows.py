@@ -177,6 +177,61 @@ def test_removing_format_is_cached(online):
     assert cached("p1").html == "<p>Texto de Borrador</p>"
 
 
+def test_insert_image_uploads_and_shows_local_preview(online, catbox, tmp_path):
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(kind + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", crc)
+
+    # PNG válido de 1x1 píxel rojo
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"\x00\xff\x00\x00"))
+        + chunk(b"IEND", b"")
+    )
+    image = tmp_path / "captura.png"
+    image.write_bytes(png)
+
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+
+    assert catbox["uploads"] == [str(image)]
+    assert '<img src="https://files.catbox.moe/prueba.png">' in online._editor.body_html()
+    assert "captura" not in online._editor.body_html()
+    assert cached("p1").dirty
+    assert any(isinstance(w, Gtk.Picture) for w in descendants(rich.text_view))
+
+
+def test_insert_image_shows_the_error_from_catbox(online, catbox, tmp_path, expected_log):
+    image = tmp_path / "captura.png"
+    image.write_bytes(b"datos")
+    catbox["failure"] = RuntimeError("Catbox rechazó la imagen: boom")
+
+    select(online, "Borrador")
+    shown = answer(online, lambda: online._upload_image(str(image)))
+    assert "Catbox rechazó la imagen: boom" in shown
+    assert "<img" not in online._editor.body_html()
+    assert not cached("p1").dirty
+    expected_log("Falló _upload_image_worker")
+
+
+def test_existing_remote_image_renders_placeholder_without_network(online, blogger):
+    blogger.posts["p1"].html = '<p><img src="https://example.invalid/foto.png" alt="Mi foto"></p>'
+    online._refresh_posts()
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    assert any("Imagen: Mi foto" in text for text in texts(rich.text_view))
+    assert not any(isinstance(w, Gtk.Picture) for w in descendants(rich.text_view))
+    assert not cached("p1").dirty
+    assert online._editor.body_html() == '<p><img src="https://example.invalid/foto.png" alt="Mi foto"></p>'
+
+
 def test_opening_a_formatted_post_does_not_mark_it_dirty(online, blogger):
     blogger.posts["p1"].html = "<h1>Uno</h1>\n<p><strong>dos</strong></p>"
     online._refresh_posts()
@@ -291,6 +346,12 @@ def test_about_dialog(online):
     about = open_from_menu(online, "Acerca de Bloguero")
     assert isinstance(about, Gtk.AboutDialog)
     assert about.get_license_type() == Gtk.License.GPL_3_0
+    click(about, "Credits")
+    settle()
+    all_texts = "\n".join(texts(about))
+    assert "Servicios de terceros" in all_texts
+    assert "Catbox (subida de imágenes)" in all_texts
+    assert "Blogger (Google)" in all_texts
     about.destroy()
 
 

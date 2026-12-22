@@ -9,15 +9,24 @@ poder copiarse tal cual a otro proyecto (p. ej. telegraph-writer).
 from __future__ import annotations
 
 import html as html_lib
+import logging
 from collections.abc import Callable
 from gettext import gettext as _
 from html.parser import HTMLParser
+from pathlib import PurePosixPath
+from urllib.parse import urlparse
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Pango", "1.0")
-from gi.repository import Gdk, Gtk, Pango
+from gi.repository import Gdk, GLib, Gtk, Pango
+
+log = logging.getLogger(__name__)
+
+OBJ_REPLACEMENT_CHAR = "\ufffc"
+_IMAGE_MAX_WIDTH = 400
+_IMAGE_MAX_HEIGHT = 300
 
 # --- Nombres de tag "simples" (sin parámetros variables) -------------------
 
@@ -76,9 +85,18 @@ def _link_tag(buffer: Gtk.TextBuffer, url: str) -> Gtk.TextTag:
 class RichTextEditor(Gtk.Box):
     """Caja con barra de formato + TextView enriquecido."""
 
-    def __init__(self, on_changed: Callable[[], None] = lambda: None) -> None:
+    def __init__(
+        self,
+        on_changed: Callable[[], None] = lambda: None,
+        on_insert_image: Callable[[], None] | None = None,
+    ) -> None:
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self._on_changed = on_changed
+        self._on_insert_image = on_insert_image
+        self._local_images: dict[str, str] = {}
+        self._image_button: Gtk.Button | None = None
+        self._upload_status: Gtk.Box | None = None
+        self._upload_spinner: Gtk.Spinner | None = None
 
         self.text_view = Gtk.TextView(
             vexpand=True,
@@ -139,6 +157,25 @@ class RichTextEditor(Gtk.Box):
                 "xapp-format-text-highlight-symbolic", None, _("Color de texto"), self._pick_color
             )
         )
+
+        if self._on_insert_image is not None:
+            self._image_button = self._make_button(
+                "insert-image-symbolic", None, _("Insertar imagen"), self._on_insert_image
+            )
+            toolbar.append(self._image_button)
+
+            self._upload_status = Gtk.Box(
+                orientation=Gtk.Orientation.HORIZONTAL,
+                spacing=4,
+                margin_start=8,
+            )
+            self._upload_spinner = Gtk.Spinner()
+            self._upload_status.append(self._upload_spinner)
+            upload_label = Gtk.Label(label=_("Subiendo imagen…"))
+            upload_label.add_css_class("dim-label")
+            self._upload_status.append(upload_label)
+            self._upload_status.set_visible(False)
+            toolbar.append(self._upload_status)
 
         return toolbar
 
@@ -304,16 +341,108 @@ class RichTextEditor(Gtk.Box):
         )
         self.text_view.grab_focus()
 
+    # --- Imágenes -------------------------------------------------------
+
+    def set_image_uploading(self, uploading: bool) -> None:
+        if self._image_button is not None:
+            self._image_button.set_sensitive(not uploading)
+        if self._upload_status is not None and self._upload_spinner is not None:
+            self._upload_spinner.set_spinning(uploading)
+            self._upload_status.set_visible(uploading)
+
+    def insert_image(self, src: str, alt: str = "", local_path: str | None = None) -> None:
+        if local_path:
+            self._local_images[src] = local_path
+        insert_iter = self.buffer.get_iter_at_mark(self.buffer.get_insert())
+        anchor = _create_image_anchor(self.buffer, insert_iter, src, alt)
+        self._attach_image_widget(anchor, src, alt, local_path=local_path)
+        self.text_view.grab_focus()
+
+    def _attach_image_widget(
+        self,
+        anchor: Gtk.TextChildAnchor,
+        src: str,
+        alt: str = "",
+        local_path: str | None = None,
+    ) -> None:
+        path = local_path or self._local_images.get(src)
+        widget = _build_image_widget(src, alt, path)
+        self.text_view.add_child_at_anchor(widget, anchor)
+
     # --- Contenido ------------------------------------------------------
 
     def get_html(self) -> str:
         return buffer_to_html(self.buffer)
 
     def set_html(self, html: str) -> None:
-        html_to_buffer(self.buffer, html)
+        html_to_buffer(
+            self.buffer,
+            html,
+            on_image=lambda anchor, src, alt: self._attach_image_widget(anchor, src, alt),
+        )
 
     def clear(self) -> None:
         self.buffer.set_text("")
+
+
+def _create_image_anchor(
+    buffer: Gtk.TextBuffer,
+    location: Gtk.TextIter,
+    src: str,
+    alt: str = "",
+) -> Gtk.TextChildAnchor:
+    anchor = buffer.create_child_anchor(location)
+    anchor.img_src = src
+    anchor.img_alt = alt
+    return anchor
+
+
+def _short_image_label(src: str, alt: str) -> str:
+    if alt:
+        return alt
+    name = PurePosixPath(urlparse(src).path).name
+    if name:
+        return name
+    return src
+
+
+def _build_image_widget(src: str, alt: str, local_path: str | None) -> Gtk.Widget:
+    if local_path:
+        try:
+            texture = Gdk.Texture.new_from_filename(local_path)
+            picture = Gtk.Picture.new_for_paintable(texture)
+            picture.set_content_fit(Gtk.ContentFit.CONTAIN)
+            picture.set_can_shrink(True)
+            width = texture.get_width()
+            height = texture.get_height()
+            if width > 0 and height > 0:
+                scale = min(_IMAGE_MAX_WIDTH / width, _IMAGE_MAX_HEIGHT / height, 1.0)
+                picture.set_size_request(max(1, round(width * scale)), max(1, round(height * scale)))
+            picture.set_tooltip_text(src)
+            return picture
+        except GLib.Error:
+            log.debug("No se pudo cargar la vista previa local %s", local_path, exc_info=True)
+
+    frame = Gtk.Frame()
+    box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=6,
+        margin_top=4,
+        margin_bottom=4,
+        margin_start=8,
+        margin_end=8,
+    )
+    box.append(Gtk.Image.new_from_icon_name("image-x-generic-symbolic"))
+    label = Gtk.Label(
+        label=_("Imagen: {name}").format(name=_short_image_label(src, alt)),
+        ellipsize=Pango.EllipsizeMode.END,
+        max_width_chars=48,
+    )
+    label.add_css_class("dim-label")
+    box.append(label)
+    frame.set_child(box)
+    frame.set_tooltip_text(src)
+    return frame
 
 
 def _strip_list_marker(line: str) -> str:
@@ -330,7 +459,7 @@ def _strip_list_marker(line: str) -> str:
 
 def buffer_to_html(buffer: Gtk.TextBuffer) -> str:
     start, end = buffer.get_bounds()
-    full_text = buffer.get_text(start, end, True)
+    full_text = buffer.get_slice(start, end, True)
     lines = full_text.split("\n")
 
     blocks: list[str] = []
@@ -413,7 +542,7 @@ def _inline_runs_to_html(
         if run_end.compare(end) > 0:
             run_end = end.copy()
 
-        text = buffer.get_text(it, run_end, True)
+        text = buffer.get_slice(it, run_end, True)
 
         if skip_chars:
             take = min(skip_chars, len(text))
@@ -426,11 +555,40 @@ def _inline_runs_to_html(
                 strip_numbered = False
 
         if text:
-            pieces.append(_wrap_inline(text, it.get_tags()))
+            if OBJ_REPLACEMENT_CHAR in text:
+                offset = it.get_offset()
+                tags = it.get_tags()
+                plain_start = 0
+                for idx, ch in enumerate(text):
+                    if ch == OBJ_REPLACEMENT_CHAR:
+                        if idx > plain_start:
+                            pieces.append(_wrap_inline(text[plain_start:idx], tags))
+                        anchor = buffer.get_iter_at_offset(offset + idx).get_child_anchor()
+                        if anchor is not None and hasattr(anchor, "img_src"):
+                            pieces.append(_wrap_image(anchor.img_src, anchor.img_alt, tags))
+                        plain_start = idx + 1
+                if plain_start < len(text):
+                    pieces.append(_wrap_inline(text[plain_start:], tags))
+            else:
+                pieces.append(_wrap_inline(text, it.get_tags()))
 
         it = run_end
 
     return "".join(pieces)
+
+
+def _wrap_image(src: str, alt: str, tags: list[Gtk.TextTag]) -> str:
+    escaped_src = html_lib.escape(src, quote=True)
+    if alt:
+        escaped_alt = html_lib.escape(alt, quote=True)
+        result = f'<img src="{escaped_src}" alt="{escaped_alt}">'
+    else:
+        result = f'<img src="{escaped_src}">'
+    for tag in tags:
+        if hasattr(tag, "href"):
+            result = f'<a href="{html_lib.escape(tag.href, quote=True)}">{result}</a>'
+            break
+    return result
 
 
 def _wrap_inline(text: str, tags: list[Gtk.TextTag]) -> str:
@@ -480,10 +638,15 @@ def _wrap_inline(text: str, tags: list[Gtk.TextTag]) -> str:
 
 
 class _HTMLToBuffer(HTMLParser):
-    def __init__(self, buffer: Gtk.TextBuffer) -> None:
+    def __init__(
+        self,
+        buffer: Gtk.TextBuffer,
+        on_image: Callable[[Gtk.TextChildAnchor, str, str], None] | None = None,
+    ) -> None:
         super().__init__(convert_charrefs=True)
         self.buffer = buffer
         self.table = buffer.get_tag_table()
+        self._on_image = on_image
         self._inline_stack: list[str] = []
         self._href_stack: list[str] = []
         self._color_stack: list[str | None] = []
@@ -491,6 +654,25 @@ class _HTMLToBuffer(HTMLParser):
         self._list_kind: str | None = None  # "ul" | "ol"
         self._list_index = 0
         self._pending_newline = False
+
+    def _insert_image(self, src: str, alt: str) -> None:
+        if not src:
+            return
+        if self._pending_newline:
+            self.buffer.insert(self.buffer.get_end_iter(), "\n")
+            self._pending_newline = False
+
+        start_offset = self.buffer.get_end_iter().get_offset()
+        anchor = _create_image_anchor(self.buffer, self.buffer.get_end_iter(), src, alt)
+        if self._href_stack:
+            tag = _link_tag(self.buffer, self._href_stack[-1])
+            self.buffer.apply_tag(
+                tag,
+                self.buffer.get_iter_at_offset(start_offset),
+                self.buffer.get_end_iter(),
+            )
+        if self._on_image is not None:
+            self._on_image(anchor, src, alt)
 
     def _insert(self, text: str) -> None:
         if not text:
@@ -565,6 +747,11 @@ class _HTMLToBuffer(HTMLParser):
                 self._insert("• ")
         elif tag == "p":
             self._start_block(None)
+        elif tag == "img":
+            attr_map = dict(attrs)
+            src = (attr_map.get("src") or "").strip()
+            alt = attr_map.get("alt") or ""
+            self._insert_image(src, alt)
         elif tag == "br":
             self._pending_newline = True
 
@@ -599,8 +786,12 @@ class _HTMLToBuffer(HTMLParser):
         self._insert(data)
 
 
-def html_to_buffer(buffer: Gtk.TextBuffer, html: str) -> None:
+def html_to_buffer(
+    buffer: Gtk.TextBuffer,
+    html: str,
+    on_image: Callable[[Gtk.TextChildAnchor, str, str], None] | None = None,
+) -> None:
     _setup_tags(buffer)
     buffer.set_text("")
-    parser = _HTMLToBuffer(buffer)
+    parser = _HTMLToBuffer(buffer, on_image=on_image)
     parser.feed(html)

@@ -27,6 +27,7 @@ class EditorView(Gtk.Box):
         on_revert: Callable[[], None],
         on_delete: Callable[[], None],
         on_dirty: Callable[[], None] = lambda: None,
+        on_insert_image: Callable[[], None] | None = None,
     ) -> None:
         super().__init__(
             orientation=Gtk.Orientation.VERTICAL,
@@ -62,7 +63,10 @@ class EditorView(Gtk.Box):
         body_heading.add_css_class("heading")
         self.append(body_heading)
 
-        self._rich_editor = RichTextEditor(on_changed=self._on_body_changed)
+        self._rich_editor = RichTextEditor(
+            on_changed=self._on_body_changed,
+            on_insert_image=on_insert_image,
+        )
 
         overlay = Gtk.Overlay(vexpand=True)
         overlay.set_child(self._rich_editor)
@@ -257,3 +261,9 @@ class EditorView(Gtk.Box):
 
     def body_html(self) -> str:
         return self._rich_editor.get_html()
+
+    def insert_image(self, src: str, alt: str = "", local_path: str | None = None) -> None:
+        self._rich_editor.insert_image(src, alt=alt, local_path=local_path)
+
+    def set_image_uploading(self, uploading: bool) -> None:
+        self._rich_editor.set_image_uploading(uploading)

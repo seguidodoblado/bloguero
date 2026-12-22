@@ -46,3 +46,25 @@ def test_color_span():
 
 def test_empty():
     assert _roundtrip("") == ""
+
+
+def test_image():
+    html = '<p><img src="https://files.catbox.moe/abc.png"></p>'
+    assert _roundtrip(html) == html
+
+
+def test_image_with_alt_and_surrounding_text():
+    html = '<p>Antes <strong><img src="https://example.com/a.jpg" alt="Foto"></strong> después</p>'
+    expected = '<p>Antes <img src="https://example.com/a.jpg" alt="Foto"> después</p>'
+    assert _roundtrip(html) == expected
+
+
+def test_image_with_bold_text_in_same_run():
+    html = '<p><strong>Antes <img src="https://example.com/a.jpg"> después</strong></p>'
+    expected = '<p><strong>Antes </strong><img src="https://example.com/a.jpg"><strong> después</strong></p>'
+    assert _roundtrip(html) == expected
+
+
+def test_linked_image():
+    html = '<p><a href="https://example.com"><img src="https://files.catbox.moe/abc.png" alt="Logo"></a></p>'
+    assert _roundtrip(html) == html

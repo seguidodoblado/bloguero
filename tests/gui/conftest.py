@@ -158,6 +158,21 @@ def blogger(monkeypatch):
     return server
 
 
+@pytest.fixture(autouse=True)
+def catbox(monkeypatch):
+    """Sustituye la subida a Catbox para que ninguna prueba intente salir a la red."""
+    state = {"url": "https://files.catbox.moe/prueba.png", "failure": None, "uploads": []}
+
+    def fake_upload(filename):
+        state["uploads"].append(str(filename))
+        if state["failure"] is not None:
+            raise state["failure"]
+        return state["url"]
+
+    monkeypatch.setattr(window_module, "upload_image", fake_upload)
+    return state
+
+
 @pytest.fixture
 def sign_in(monkeypatch, secrets):
     def apply():

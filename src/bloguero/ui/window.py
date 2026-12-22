@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from pathlib import Path
 
 import gi
 
@@ -10,6 +11,7 @@ from gi.repository import Gio, GLib, Gtk
 
 from bloguero import __version__, session
 from bloguero.api import BloggerClient
+from bloguero.catbox import upload_image
 from bloguero.convert import html_to_markdown
 from bloguero.i18n import _
 from bloguero.models import Blog, Post
@@ -128,6 +130,13 @@ class MainWindow(Gtk.ApplicationWindow):
             license_type=Gtk.License.GPL_3_0,
             translator_credits=_("translator-credits"),
         )
+        about.add_credit_section(
+            _("Servicios de terceros"),
+            [
+                "Blogger (Google) https://www.blogger.com/",
+                _("Catbox (subida de imágenes) https://catbox.moe/"),
+            ],
+        )
         about.present()
 
     def _build_loading_view(self) -> Gtk.Widget:
@@ -166,6 +175,7 @@ class MainWindow(Gtk.ApplicationWindow):
             on_revert=self._revert_to_draft,
             on_delete=self._delete_post,
             on_dirty=self._on_editor_dirty,
+            on_insert_image=self._insert_image,
         )
         paned.set_end_child(self._editor)
         # El panel izquierdo se queda en su ancho fijo (position) al redimensionar la
@@ -324,6 +334,62 @@ class MainWindow(Gtk.ApplicationWindow):
             html=self._editor.body_html(),
             labels=self._editor.labels(),
         )
+
+    def _insert_image(self) -> None:
+        dialog = Gtk.FileDialog(title=_("Seleccionar imagen"))
+        dialog.set_initial_folder(Gio.File.new_for_path(str(Path.home())))
+
+        filters = Gio.ListStore.new(Gtk.FileFilter)
+        image_filter = Gtk.FileFilter()
+        image_filter.set_name(_("Imágenes (JPG, PNG, GIF)"))
+        for mime in ("image/jpeg", "image/png", "image/gif"):
+            image_filter.add_mime_type(mime)
+        filters.append(image_filter)
+        all_filter = Gtk.FileFilter()
+        all_filter.set_name(_("Todos los archivos"))
+        all_filter.add_pattern("*")
+        filters.append(all_filter)
+        dialog.set_filters(filters)
+        dialog.set_default_filter(image_filter)
+
+        dialog.open(self, None, self._on_image_selected)
+
+    def _on_image_selected(self, dialog: Gtk.FileDialog, result) -> None:
+        try:
+            file_path = dialog.open_finish(result).get_path()
+        except GLib.Error:
+            return
+        if not file_path:
+            return
+        self._upload_image(file_path)
+
+    def _upload_image(self, file_path: str) -> None:
+        self._editor.set_image_uploading(True)
+        threading.Thread(
+            target=self._upload_image_worker, args=(file_path,), daemon=True
+        ).start()
+
+    def _upload_image_worker(self, file_path: str) -> None:
+        try:
+            url = upload_image(file_path)
+        except Exception as exc:
+            log.exception("Falló _upload_image_worker")
+            GLib.idle_add(self._on_image_upload_error, str(exc))
+            return
+        GLib.idle_add(self._on_image_uploaded, file_path, url)
+
+    def _on_image_uploaded(self, file_path: str, url: str) -> bool:
+        self._editor.set_image_uploading(False)
+        self._editor.insert_image(url, local_path=file_path)
+        return False
+
+    def _on_image_upload_error(self, message: str) -> bool:
+        self._editor.set_image_uploading(False)
+        self._show_message(
+            _("Error al insertar imagen"),
+            _("No se pudo subir la imagen.\n\n{error}").format(error=message),
+        )
+        return False
 
     def _save_draft(self) -> Post | None:
         if not self._client or not self._current_blog:
