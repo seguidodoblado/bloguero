@@ -62,7 +62,7 @@ class PostListView(Gtk.Box):
         self._view.append_column(
             Gtk.TreeViewColumn(_("Título"), Gtk.CellRendererText(), text=1)
         )
-        self._view.get_selection().connect("changed", self._on_row_selected)
+        self._selection_handler = self._view.get_selection().connect("changed", self._on_row_selected)
 
         scroller = Gtk.ScrolledWindow(vexpand=True, hexpand=True)
         scroller.set_child(self._view)
@@ -81,10 +81,25 @@ class PostListView(Gtk.Box):
     def _apply_filter(self) -> None:
         active = {status for status, btn in self._filter_buttons.items() if btn.get_active()}
         filtered = [p for p in self._all_posts if p.status in active]
-        self._store.clear()
-        self._posts_by_id = {p.id: p for p in filtered}
-        for post in filtered:
-            self._store.append([post.id, post.title, post.status])
+        selection = self._view.get_selection()
+        selected = self._selected_id()
+        # Repoblar la lista no es elegir una entrada: GTK va seleccionando filas al añadirlas, y cada una
+        # recargaba el editor (tras guardar quedaba cargada otra entrada y se perdía la imagen).
+        # Se silencia la selección y se vuelve a marcar, sin avisar, la que ya estaba abierta.
+        selection.handler_block(self._selection_handler)
+        try:
+            self._store.clear()
+            self._posts_by_id = {p.id: p for p in filtered}
+            for post in filtered:
+                row = self._store.append([post.id, post.title, post.status])
+                if post.id == selected:
+                    selection.select_iter(row)
+        finally:
+            selection.handler_unblock(self._selection_handler)
+
+    def _selected_id(self) -> str | None:
+        model, treeiter = self._view.get_selection().get_selected()
+        return model[treeiter][0] if treeiter is not None else None
 
     def _on_blog_selected(self, dropdown: Gtk.DropDown, _pspec) -> None:
         index = dropdown.get_selected()

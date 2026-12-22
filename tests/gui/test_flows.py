@@ -177,6 +177,61 @@ def test_removing_format_is_cached(online):
     assert cached("p1").html == "<p>Texto de Borrador</p>"
 
 
+def test_insert_image_uploads_and_shows_local_preview(online, catbox, tmp_path):
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(kind + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", crc)
+
+    # PNG válido de 1x1 píxel rojo
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"\x00\xff\x00\x00"))
+        + chunk(b"IEND", b"")
+    )
+    image = tmp_path / "captura.png"
+    image.write_bytes(png)
+
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+
+    assert catbox["uploads"] == [str(image)]
+    assert '<img src="https://files.catbox.moe/prueba.png">' in online._editor.body_html()
+    assert "captura" not in online._editor.body_html()
+    assert cached("p1").dirty
+    assert any(isinstance(w, Gtk.Picture) for w in descendants(rich.text_view))
+
+
+def test_insert_image_shows_the_error_from_catbox(online, catbox, tmp_path, expected_log):
+    image = tmp_path / "captura.png"
+    image.write_bytes(b"datos")
+    catbox["failure"] = RuntimeError("Catbox rechazó la imagen: boom")
+
+    select(online, "Borrador")
+    shown = answer(online, lambda: online._upload_image(str(image)))
+    assert "Catbox rechazó la imagen: boom" in shown
+    assert "<img" not in online._editor.body_html()
+    assert not cached("p1").dirty
+    expected_log("Falló _upload_image_worker")
+
+
+def test_existing_remote_image_renders_placeholder_without_network(online, blogger):
+    blogger.posts["p1"].html = '<p><img src="https://example.invalid/foto.png" alt="Mi foto"></p>'
+    online._refresh_posts()
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    assert any("Imagen: Mi foto" in text for text in texts(rich.text_view))
+    assert not any(isinstance(w, Gtk.Picture) for w in descendants(rich.text_view))
+    assert not cached("p1").dirty
+    assert online._editor.body_html() == '<p><img src="https://example.invalid/foto.png" alt="Mi foto"></p>'
+
+
 def test_opening_a_formatted_post_does_not_mark_it_dirty(online, blogger):
     blogger.posts["p1"].html = "<h1>Uno</h1>\n<p><strong>dos</strong></p>"
     online._refresh_posts()
@@ -291,6 +346,12 @@ def test_about_dialog(online):
     about = open_from_menu(online, "Acerca de Bloguero")
     assert isinstance(about, Gtk.AboutDialog)
     assert about.get_license_type() == Gtk.License.GPL_3_0
+    click(about, "Credits")
+    settle()
+    all_texts = "\n".join(texts(about))
+    assert "Servicios de terceros" in all_texts
+    assert "Catbox (subida de imágenes)" in all_texts
+    assert "Blogger (Google)" in all_texts
     about.destroy()
 
 
@@ -302,3 +363,164 @@ def test_application_activation(app):
     assert window.get_title() == "Bloguero"
     window.destroy()
     window._store.close()
+
+
+def test_image_uploaded_after_switching_post_is_not_inserted(online):
+    select(online, "Borrador")
+    stale_session = online._editing_session
+    online._new_post()
+    shown = answer(
+        online,
+        lambda: online._on_image_uploaded("/tmp/x.png", "https://files.catbox.moe/x.png", stale_session),
+    )
+    assert "https://files.catbox.moe/x.png" in shown
+    assert "<img" not in online._editor.body_html()
+
+
+def _png(width: int, height: int) -> bytes:
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    rows = b"".join(b"\x00" + b"\x20\x80\xd0" * width for _ in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+def test_image_options_change_size_alignment_and_caption(online, tmp_path):
+    from bloguero.ui.rich_text import _ImageView
+
+    image = tmp_path / "ancha.png"
+    image.write_bytes(_png(800, 400))
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+
+    # Una imagen nueva sale centrada y, si es ancha, al tamaño «Grande» de Blogger.
+    html = online._editor.body_html()
+    assert 'class="separator" style="clear: both; text-align: center;"' in html
+    assert 'width="640" height="320"' in html
+
+    [view] = [w for w in descendants(rich.text_view) if isinstance(w, _ImageView)]
+    anchor = next(
+        rich.buffer.get_iter_at_offset(i).get_child_anchor()
+        for i in range(rich.buffer.get_char_count())
+        if rich.buffer.get_iter_at_offset(i).get_child_anchor() is not None
+    )
+    rich._edit_image(anchor, view)
+    settle()
+    popover = next(w for w in descendants(rich.text_view) if isinstance(w, Gtk.Popover))
+
+    def by_label(label):
+        return next(w for w in descendants(popover) if isinstance(w, Gtk.ToggleButton) and w.get_label() == label)
+
+    by_label("Pequeña").set_active(True)
+    assert 'width="320" height="160"' in online._editor.body_html()
+
+    left = next(w for w in descendants(popover) if isinstance(w, Gtk.ToggleButton) and w.get_tooltip_text() == "Izquierda")
+    left.set_active(True)
+    assert "float: left;" in online._editor.body_html()
+
+    caption = next(w for w in descendants(popover)
+                   if isinstance(w, Gtk.Entry) and w.get_placeholder_text() == "Pie de foto")
+    caption.set_text("Mi pie")
+    html = online._editor.body_html()
+    assert 'class="tr-caption"' in html and "Mi pie" in html
+    assert cached("p1").dirty
+
+    remove = next(w for w in descendants(popover) if isinstance(w, Gtk.Button) and w.get_label() == "Quitar imagen")
+    remove.emit("clicked")
+    settle()
+    assert "<img" not in online._editor.body_html()
+
+
+def test_uploaded_image_keeps_its_local_preview_after_reloading_the_post(online, tmp_path):
+    from bloguero.ui.rich_text import _ImageView
+
+    image = tmp_path / "foto.png"
+    image.write_bytes(_png(800, 400))
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+    html = online._editor.body_html()
+
+    # Se vacía el registro de la sesión: la vista previa solo puede venir de la caché en disco.
+    rich._local_images.clear()
+    rich.set_html(html)
+    settle()
+    [view] = [w for w in descendants(rich.text_view) if isinstance(w, _ImageView)]
+    assert any(isinstance(w, Gtk.Picture) for w in descendants(view))
+    assert online._editor.body_html() == html
+
+
+def test_image_stays_after_saving_the_draft(online, tmp_path):
+    from bloguero.ui.rich_text import _ImageView
+
+    image = tmp_path / "foto.png"
+    image.write_bytes(_png(800, 400))
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+    before = online._editor.body_html()
+    assert "<img" in before
+
+    loads = []
+    original = online._editor.load_post
+    online._editor.load_post = lambda post: (loads.append(post.html), original(post))[1]
+    click(online._editor, "Guardar borrador")
+    settle()
+
+    assert online._editor.body_html() == before, loads
+    assert any(isinstance(w, _ImageView) for w in descendants(rich.text_view)), loads
+    assert not loads, loads
+
+
+def test_saving_does_not_load_another_post_into_the_editor(open_window, sign_in, blogger):
+    """Al repoblar la lista tras guardar no debe cargarse en el editor otra entrada distinta."""
+    for number in range(40):
+        blogger.posts[f"x{number}"] = post(f"x{number}", f"Entrada {number:02d}")
+    sign_in()
+    window = open_window()
+    select(window, "Borrador")
+    loads = []
+    original = window._editor.load_post
+    window._editor.load_post = lambda item: (loads.append(item.title), original(item))[1]
+
+    click(window._editor, "Guardar borrador")
+    settle()
+
+    assert not loads, loads
+    assert window._editor.title() == "Borrador"
+    assert window._current_post.id == "p1"
+
+
+def test_task_list_can_be_created_and_ticked(online):
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.set_text("Comprar pan")
+    rich.buffer.place_cursor(rich.buffer.get_start_iter())
+
+    rich._toggle_task_list()
+    assert '<li>☐ Comprar pan</li>' in online._editor.body_html()
+
+    # Un clic sobre la casilla la marca; otro, la desmarca.
+    def click_box():
+        rect = rich.text_view.get_iter_location(rich.buffer.get_start_iter())
+        x, y = rich.text_view.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, rect.x + 2, rect.y + 2)
+        assert rich._toggle_task_at(x, y)
+
+    click_box()
+    assert '<li>☑ Comprar pan</li>' in online._editor.body_html()
+    click_box()
+    assert '<li>☐ Comprar pan</li>' in online._editor.body_html()
+
+    rich._toggle_task_list()   # al repetir, vuelve a texto normal
+    assert online._editor.body_html() == "<p>Comprar pan</p>"

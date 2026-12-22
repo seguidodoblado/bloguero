@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: bloguero 0.1.8\n"
+"Project-Id-Version: bloguero 0.1.14\n"
 "Report-Msgid-Bugs-To: jose.antonio.seguido@gmail.com\n"
-"POT-Creation-Date: 2026-10-05 00:17+0200\n"
+"POT-Creation-Date: 2026-12-22 15:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,265 +17,414 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/auth.py:40
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/auth.py:40
 msgid "El token guardado ya no es válido, inicia sesión de nuevo"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/auth.py:56
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/auth.py:56
 #, python-brace-format
 msgid ""
 "Falta el cliente OAuth de escritorio en {path}. Descárgalo desde Google "
 "Cloud Console."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:45
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/post_list.py:63
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:22
+msgid "Solo se admiten imágenes JPG, JPEG, PNG o GIF."
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:26
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:45
+#, python-brace-format
+msgid "No se pudo leer la imagen: {error}"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:28
+msgid "La imagen supera el límite de 200 MB."
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:57
+#, python-brace-format
+msgid "Catbox respondió con un error ({code}): {body}"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:62
+#, python-brace-format
+msgid "No se pudo conectar con Catbox: {error}"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:65
+msgid "respuesta vacía"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/catbox.py:66
+#, python-brace-format
+msgid "Catbox rechazó la imagen: {body}"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:47
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/post_list.py:63
 msgid "Título"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:49
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:51
 msgid "Título de la entrada"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:53
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:55
 msgid "Etiquetas (separadas por comas)"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:61
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:63
 msgid "Cuerpo"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:84
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:90
 msgid "Nueva entrada"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:86
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:92
 msgid "Guardar borrador"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:88
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:152
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:94
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:154
 msgid "Publicar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:91
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:97
 msgid "Volver a borrador"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:94
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:452
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:100
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:549
 msgid "Borrar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:113
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:113
 msgid "Programar publicación"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:131
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:133
 msgid "Hora:"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:152
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:154
 msgid "Programar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/editor.py:206
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/editor.py:208
 msgid ""
 "Selecciona una entrada de la lista\n"
 "o pulsa «Nueva entrada» para escribir una"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/login.py:34
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:147
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/login.py:34
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:160
 msgid "Conectar con Google"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/post_list.py:20
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/post_list.py:20
 msgid "Publicadas"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/post_list.py:21
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/post_list.py:21
 msgid "Borradores"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/post_list.py:22
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/post_list.py:22
 msgid "Programadas"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:16
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:60
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:16
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:60
 msgid "Sistema"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:32
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:80
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:32
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:86
 msgid "Preferencias"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:50
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:50
 msgid "Idioma"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:58
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:58
 msgid "Tema"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:60
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:60
 msgid "Claro"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:60
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:60
 msgid "Oscuro"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:69
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:69
 msgid "Los cambios se aplican reiniciando la aplicación."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/preferences.py:76
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/preferences.py:76
 msgid "Aplicar y reiniciar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:106
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:163
 msgid "Negrita"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:107
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:164
 msgid "Cursiva"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:108
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:165
 msgid "Subrayado"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:109
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:166
 msgid "Tachado"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:114
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:171
 msgid "Título: H1 / H2 / normal"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:117
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:174
 msgid "Lista con viñetas"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:122
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:179
 msgid "Lista numerada"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:127
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:184
 msgid "Cita"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:130
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:189
+msgid "Lista de tareas"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:193
 msgid "Código"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:131
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:195
 msgid "Enlace"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:135
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:199
 msgid "Color de texto"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/rich_text.py:258
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:205
+msgid "Insertar imagen"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:216
+msgid "Subiendo imagen…"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:373
 msgid "Insertar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:62
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
+msgid "Pequeña"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
+msgid "Grande"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
+msgid "Extra grande"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:505
+msgid "Original"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:511
+msgid "Tamaño"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:514
+msgid "Izquierda"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:515
+msgid "Centro"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:516
+msgid "Derecha"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:519
+msgid "Alineación"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:529
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:537
+msgid "Pie de foto"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:539
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:546
+msgid "Texto alternativo"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:548
+msgid "Quitar imagen"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:667
+msgid "Haz clic para ajustar la imagen"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/rich_text.py:700
+#, python-brace-format
+msgid "Imagen: {name}"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:68
 msgid "No has iniciado sesión: mostrando datos guardados localmente."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:85
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:91
 msgid "Acerca de Bloguero"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:103
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:109
 msgid "Menú principal"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:120
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:126
 msgid "Cliente de escritorio para Blogger"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:122
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:128
 msgid "github.com/seguidodoblado/bloguero"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:126
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:132
 msgid "translator-credits"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:181
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:135
+msgid "Servicios de terceros"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:138
+msgid "Catbox (subida de imágenes) https://catbox.moe/"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:196
 msgid "Sin conexión: mostrando datos guardados localmente."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:241
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:257
 msgid "Sin conexión y sin datos locales guardados."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:322
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:344
+msgid "Seleccionar imagen"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:349
+msgid "Imágenes (JPG, PNG, GIF)"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:354
+msgid "Todos los archivos"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:393
+msgid "Imagen no insertada"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:395
+#, python-brace-format
+msgid ""
+"Cambiaste de entrada mientras se subía la imagen, así que no se ha "
+"insertado. Puedes usar su dirección:\n"
+"\n"
+"{url}"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:406
+msgid "Error al insertar imagen"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:407
+#, python-brace-format
+msgid ""
+"No se pudo subir la imagen.\n"
+"\n"
+"{error}"
+msgstr ""
+
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:414
 msgid "Sin conexión"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:324
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:416
 msgid ""
 "No se puede guardar en Blogger ahora mismo. Tus cambios siguen a salvo en "
 "este equipo; vuelve a intentarlo cuando tengas conexión."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:357
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:450
 msgid "Se editó en otro sitio después de que la abrieras aquí."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:358
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:451
 msgid "Tu versión"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:359
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:452
 msgid "Versión en Blogger"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:362
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:455
 msgid "Esta entrada cambió en Blogger"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:367
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:452
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:460
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:549
 msgid "Cancelar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:367
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:460
 msgid "Usar la de Blogger"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:367
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:460
 msgid "Mantener la mía"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:397
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:492
 msgid "No se pudo guardar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:416
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:512
 msgid "No se pudo publicar"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:432
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:529
 msgid "No se pudo volver a borrador"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:446
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:543
 msgid "Borrar entrada"
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:448
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:545
 #, python-brace-format
 msgid "¿Seguro que quieres borrar «{title}»? Esta acción no se puede deshacer."
 msgstr ""
 
-#: /media/seguidodoblado/Proyectos/Desarrollo/bloguero/src/bloguero/ui/window.py:468
+#: /media/seguidodoblado/Proyectos/orca/workspaces/bloguero/implementar-catbox/src/bloguero/ui/window.py:567
 msgid "No se pudo borrar"
 msgstr ""
