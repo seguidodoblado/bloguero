@@ -375,3 +375,64 @@ def test_image_uploaded_after_switching_post_is_not_inserted(online):
     )
     assert "https://files.catbox.moe/x.png" in shown
     assert "<img" not in online._editor.body_html()
+
+
+def _png(width: int, height: int) -> bytes:
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+    rows = b"".join(b"\x00" + b"\x20\x80\xd0" * width for _ in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+def test_image_options_change_size_alignment_and_caption(online, tmp_path):
+    from bloguero.ui.rich_text import _ImageView
+
+    image = tmp_path / "ancha.png"
+    image.write_bytes(_png(800, 400))
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+
+    # Una imagen nueva sale centrada y, si es ancha, al tamaño «Grande» de Blogger.
+    html = online._editor.body_html()
+    assert 'class="separator" style="clear: both; text-align: center;"' in html
+    assert 'width="640" height="320"' in html
+
+    [view] = [w for w in descendants(rich.text_view) if isinstance(w, _ImageView)]
+    anchor = next(
+        rich.buffer.get_iter_at_offset(i).get_child_anchor()
+        for i in range(rich.buffer.get_char_count())
+        if rich.buffer.get_iter_at_offset(i).get_child_anchor() is not None
+    )
+    rich._edit_image(anchor, view)
+    settle()
+    popover = next(w for w in descendants(view) if isinstance(w, Gtk.Popover))
+
+    def by_label(label):
+        return next(w for w in descendants(popover) if isinstance(w, Gtk.ToggleButton) and w.get_label() == label)
+
+    by_label("Pequeña").set_active(True)
+    assert 'width="320" height="160"' in online._editor.body_html()
+
+    left = next(w for w in descendants(popover) if isinstance(w, Gtk.ToggleButton) and w.get_tooltip_text() == "Izquierda")
+    left.set_active(True)
+    assert "float: left;" in online._editor.body_html()
+
+    caption = next(w for w in descendants(popover)
+                   if isinstance(w, Gtk.Entry) and w.get_placeholder_text() == "Pie de foto")
+    caption.set_text("Mi pie")
+    html = online._editor.body_html()
+    assert 'class="tr-caption"' in html and "Mi pie" in html
+    assert cached("p1").dirty
+
+    remove = next(w for w in descendants(popover) if isinstance(w, Gtk.Button) and w.get_label() == "Quitar imagen")
+    remove.emit("clicked")
+    settle()
+    assert "<img" not in online._editor.body_html()

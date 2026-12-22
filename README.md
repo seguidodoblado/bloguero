@@ -39,7 +39,9 @@ cuenta de Google y tu propio proyecto en Google Cloud.
   listas, cita, código, enlaces, color de texto e **imágenes** — sin depender de WebKit.
 - **Subida de imágenes a [Catbox](https://catbox.moe/)** (JPG, JPEG, PNG y GIF, hasta 200 MB): al subir una
   imagen se inserta su etiqueta `<img>` con vista previa local inmediata; las imágenes externas ya existentes
-  se muestran como marcador sin descargarlas automáticamente.
+  se muestran como marcador sin descargarlas automáticamente. Al hacer clic en una imagen se ajusta, como en
+  Blogger, su tamaño (pequeña, grande, extra grande u original), su alineación (izquierda, centro o derecha),
+  el pie de foto y el texto alternativo. En el editor el texto no rodea a la imagen, pero sí en el blog.
 - **Etiquetas** y **programación de publicación** (fecha y hora).
 - **Caché local y trabajo sin conexión**: la lista carga al instante desde SQLite, los cambios sin
   guardar se conservan aunque cierres la app, y si una entrada cambió en Blogger mientras la editabas
@@ -83,7 +85,9 @@ Google account and your own project in Google Cloud.
   lists, quote, code, links, text color and **images** — without depending on WebKit.
 - **Image uploads to [Catbox](https://catbox.moe/)** (JPG, JPEG, PNG and GIF, up to 200 MB): uploading an
   image inserts its `<img>` tag with an immediate local preview; existing external images are shown as a
-  placeholder without downloading them automatically.
+  placeholder without downloading them automatically. Clicking an image adjusts, as in Blogger, its size
+  (small, large, extra large or original), alignment (left, center or right), caption and alt text. In the
+  editor the text does not wrap around the image, but it does on the blog.
 - **Tags** and **post schedule** (date and time).
 - **Local cache and offline work**: List loads instantly from SQLite, changes without
 save are preserved even if you close the app, and if a post changed in Blogger while you were editing it
