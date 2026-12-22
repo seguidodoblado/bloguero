@@ -5,6 +5,19 @@ en este archivo.
 
 ## [Unreleased]
 
+### Añadido
+
+- **Imágenes en el editor**: se pueden subir a [Catbox](https://catbox.moe/) (JPG, JPEG, PNG o GIF, hasta 200 MB) e insertarlas en la entrada. Al hacer clic en una imagen se ajusta su tamaño (pequeña, grande, extra grande u original), alineación (izquierda, centro o derecha), pie de foto y texto alternativo, con un popover reutilizable. Se guarda una vista previa local reducida en la caché para mostrarla al reabrir la entrada sin descargarla de nuevo; las imágenes externas que no se subieron desde la app se muestran como marcador.
+- **Listas de tareas** (☐/☑, que se marcan con un clic) en el editor enriquecido, guardadas como `<ul class="task-list">` sin casillas HTML para que se vean igual en cualquier tema de Blogger.
+
+### Cambiado
+
+- El botón de código del editor usa el icono de terminal.
+
+### Corregido
+
+- Tras guardar una entrada, repoblar la lista podía acabar cargando otra entrada distinta en el editor (la última añadida), perdiendo la imagen insertada; ahora se conserva la entrada abierta.
+
 ## [0.1.14] - 2026-12-05
 
 ### Añadido
