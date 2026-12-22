@@ -405,21 +405,21 @@ class RichTextEditor(Gtk.Box):
         # El TextView también atiende el clic (mueve el cursor) y, si reclama la secuencia antes, cancela la
         # del hijo: el menú nunca llegaba a abrirse. Se reclama aquí, que es el widget más profundo.
         click.connect("pressed", lambda gesture, *_args: gesture.set_state(Gtk.EventSequenceState.CLAIMED))
-        click.connect("released", lambda *_args: self._edit_image(anchor, view))
+        click.connect("released", lambda _g, _n, x, y: self._edit_image(anchor, view, x, y))
         view.add_controller(click)
         self.text_view.add_child_at_anchor(view, anchor)
 
-    def _edit_image(self, anchor: Gtk.TextChildAnchor, view: _ImageView) -> None:
-        # El popover cuelga del TextView, no de la imagen, y apunta a donde estaba la imagen al abrirlo.
+    def _edit_image(self, anchor: Gtk.TextChildAnchor, view: _ImageView, x: float = 0, y: float = 0) -> None:
+        # El popover cuelga del TextView, no de la imagen, y apunta al punto donde se hizo clic.
         # Colgado de la imagen se movía y parpadeaba cada vez que un ajuste (tamaño, pie de foto) la
-        # redimensionaba, y GTK avisaba de que pintaba un popover sin asignación.
+        # redimensionaba, y GTK avisaba de que pintaba un popover sin asignación. Y apuntando a toda la
+        # imagen no cabía ni encima ni debajo cuando la imagen ocupaba el editor y no se abría.
         popover = self._build_image_popover(anchor, view)
         popover.set_parent(self.text_view)
-        position = view.translate_coordinates(self.text_view, 0, 0)
+        position = view.translate_coordinates(self.text_view, x, y)
         if position is not None:
             rect = Gdk.Rectangle()
-            rect.x, rect.y = round(position[0]), round(position[1])
-            rect.width, rect.height = view.get_width(), view.get_height()
+            rect.x, rect.y, rect.width, rect.height = round(position[0]), round(position[1]), 1, 1
             popover.set_pointing_to(rect)
         popover.connect("closed", lambda _p: GLib.idle_add(popover.unparent))
         popover.popup()
