@@ -457,3 +457,46 @@ def test_uploaded_image_keeps_its_local_preview_after_reloading_the_post(online,
     [view] = [w for w in descendants(rich.text_view) if isinstance(w, _ImageView)]
     assert any(isinstance(w, Gtk.Picture) for w in descendants(view))
     assert online._editor.body_html() == html
+
+
+def test_image_stays_after_saving_the_draft(online, tmp_path):
+    from bloguero.ui.rich_text import _ImageView
+
+    image = tmp_path / "foto.png"
+    image.write_bytes(_png(800, 400))
+    select(online, "Borrador")
+    rich = online._editor._rich_editor
+    rich.buffer.place_cursor(rich.buffer.get_end_iter())
+    online._upload_image(str(image))
+    settle()
+    before = online._editor.body_html()
+    assert "<img" in before
+
+    loads = []
+    original = online._editor.load_post
+    online._editor.load_post = lambda post: (loads.append(post.html), original(post))[1]
+    click(online._editor, "Guardar borrador")
+    settle()
+
+    assert online._editor.body_html() == before, loads
+    assert any(isinstance(w, _ImageView) for w in descendants(rich.text_view)), loads
+    assert not loads, loads
+
+
+def test_saving_does_not_load_another_post_into_the_editor(open_window, sign_in, blogger):
+    """Al repoblar la lista tras guardar no debe cargarse en el editor otra entrada distinta."""
+    for number in range(40):
+        blogger.posts[f"x{number}"] = post(f"x{number}", f"Entrada {number:02d}")
+    sign_in()
+    window = open_window()
+    select(window, "Borrador")
+    loads = []
+    original = window._editor.load_post
+    window._editor.load_post = lambda item: (loads.append(item.title), original(item))[1]
+
+    click(window._editor, "Guardar borrador")
+    settle()
+
+    assert not loads, loads
+    assert window._editor.title() == "Borrador"
+    assert window._current_post.id == "p1"
