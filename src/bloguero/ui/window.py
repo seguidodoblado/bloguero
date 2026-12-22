@@ -37,6 +37,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self._blogs: list[Blog] = []
         self._current_blog: Blog | None = None
         self._current_post: Post | None = None
+        self._editing_session = 0
 
         self._stack = Gtk.Stack()
         self.set_child(self._stack)
@@ -272,6 +273,7 @@ class MainWindow(Gtk.ApplicationWindow):
         if self._current_blog and blog.id == self._current_blog.id:
             return
         self._current_blog = blog
+        self._editing_session += 1
         self._current_post = None
         self._editor.clear()
         self._post_list.set_posts(self._store.list_posts(blog.id))
@@ -318,10 +320,12 @@ class MainWindow(Gtk.ApplicationWindow):
         self._apply_fetched_posts(posts)
 
     def _open_post(self, post: Post) -> None:
+        self._editing_session += 1
         self._current_post = post
         self._editor.load_post(post)
 
     def _new_post(self) -> None:
+        self._editing_session += 1
         self._current_post = None
         self._editor.clear()
 
@@ -365,21 +369,32 @@ class MainWindow(Gtk.ApplicationWindow):
 
     def _upload_image(self, file_path: str) -> None:
         self._editor.set_image_uploading(True)
+        session_id = self._editing_session
         threading.Thread(
-            target=self._upload_image_worker, args=(file_path,), daemon=True
+            target=self._upload_image_worker, args=(file_path, session_id), daemon=True
         ).start()
 
-    def _upload_image_worker(self, file_path: str) -> None:
+    def _upload_image_worker(self, file_path: str, session_id: int) -> None:
         try:
             url = upload_image(file_path)
         except Exception as exc:
             log.exception("Falló _upload_image_worker")
             GLib.idle_add(self._on_image_upload_error, str(exc))
             return
-        GLib.idle_add(self._on_image_uploaded, file_path, url)
+        GLib.idle_add(self._on_image_uploaded, file_path, url, session_id)
 
-    def _on_image_uploaded(self, file_path: str, url: str) -> bool:
+    def _on_image_uploaded(self, file_path: str, url: str, session_id: int) -> bool:
         self._editor.set_image_uploading(False)
+        if session_id != self._editing_session:
+            # Se cambió de entrada durante la subida: no se inserta en otra distinta.
+            self._show_message(
+                _("Imagen no insertada"),
+                _(
+                    "Cambiaste de entrada mientras se subía la imagen, así que no se ha "
+                    "insertado. Puedes usar su dirección:\n\n{url}"
+                ).format(url=url),
+            )
+            return False
         self._editor.insert_image(url, local_path=file_path)
         return False
 

@@ -31,9 +31,9 @@ Todo queda en tu equipo:
 Solo con los servicios que la aplicación usa cuando tú se lo pides:
 
 - **Servicios de Google** (inicio de sesión y Blogger API), con tu propia cuenta y tu propio proyecto de Google Cloud.
-- **[Catbox](https://catbox.moe/)** (`catbox.moe`): al subir una imagen se envía el archivo de la imagen (sin
-  su nombre local en el HTML insertado). Queda alojada en un servicio externo, fuera del control de la
-  aplicación y sujeta a las condiciones de Catbox. Al abrir entradas que ya contienen imágenes externas no se
+- **[Catbox](https://catbox.moe/)** (`catbox.moe`): al subir una imagen se envía el archivo de la imagen (con un
+  nombre neutro, no el local) y Catbox recibe tu dirección IP. Queda alojada en un servicio externo, accesible
+  públicamente para quien tenga su enlace, fuera del control de la aplicación y sujeta a las condiciones de Catbox. Al abrir entradas que ya contienen imágenes externas no se
   descargan automáticamente; en el editor se muestra un marcador.
 
 La aplicación no incluye analítica, telemetría ni publicidad, y no vende ni cede datos.
@@ -88,9 +88,9 @@ Everything stays on your computer:
 Only with the services the application uses when you ask it to:
 
 - **Google services** (sign-in and the Blogger API), with your own account and your own Google Cloud project.
-- **[Catbox](https://catbox.moe/)** (`catbox.moe`): when you upload an image, the image file is sent (without
-  its local filename in the inserted HTML). It is hosted on an external service, outside the application's
-  control and subject to Catbox's terms. When opening posts that already contain external images, they are not
+- **[Catbox](https://catbox.moe/)** (`catbox.moe`): when you upload an image, the image file is sent (under a neutral
+  name, not the local one) and Catbox receives your IP address. It is hosted on an external service, publicly
+  accessible to anyone with its link, outside the application's control and subject to Catbox's terms. When opening posts that already contain external images, they are not
   downloaded automatically; a placeholder is shown in the editor instead.
 
 The application includes no analytics, telemetry or advertising, and it does not sell or give away data.

@@ -363,3 +363,15 @@ def test_application_activation(app):
     assert window.get_title() == "Bloguero"
     window.destroy()
     window._store.close()
+
+
+def test_image_uploaded_after_switching_post_is_not_inserted(online):
+    select(online, "Borrador")
+    stale_session = online._editing_session
+    online._new_post()
+    shown = answer(
+        online,
+        lambda: online._on_image_uploaded("/tmp/x.png", "https://files.catbox.moe/x.png", stale_session),
+    )
+    assert "https://files.catbox.moe/x.png" in shown
+    assert "<img" not in online._editor.body_html()

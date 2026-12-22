@@ -76,3 +76,54 @@ def test_upload_rejects_empty_response(tmp_path: Path):
         "urllib.request.urlopen", lambda request, timeout=0: _answer(b"   ")
     ), pytest.raises(RuntimeError, match="respuesta vacía"):
         catbox.upload_image(path)
+
+
+def test_upload_does_not_send_the_local_filename(tmp_path: Path):
+    path = tmp_path / "vacaciones-ana-garcia.png"
+    path.write_bytes(b"x")
+    seen = {}
+
+    def fake(request, timeout=0):
+        seen["body"] = request.data
+        return _answer(b"https://files.catbox.moe/a.png")
+
+    with mock.patch("urllib.request.urlopen", fake):
+        catbox.upload_image(path)
+
+    assert b"ana-garcia" not in seen["body"]
+    assert b'filename="image.png"' in seen["body"]
+
+
+def test_upload_translates_http_errors(tmp_path: Path):
+    import urllib.error
+
+    path = tmp_path / "foto.png"
+    path.write_bytes(b"x")
+
+    def fake(request, timeout=0):
+        raise urllib.error.HTTPError(
+            request.full_url, 412, "Precondition", {}, io.BytesIO(b"No se")
+        )
+
+    with mock.patch("urllib.request.urlopen", fake), pytest.raises(RuntimeError, match="412"):
+        catbox.upload_image(path)
+
+
+def test_upload_translates_connection_errors(tmp_path: Path):
+    import urllib.error
+
+    path = tmp_path / "foto.png"
+    path.write_bytes(b"x")
+
+    def fake(request, timeout=0):
+        raise urllib.error.URLError("sin red")
+
+    with mock.patch("urllib.request.urlopen", fake), pytest.raises(
+        RuntimeError, match="No se pudo conectar con Catbox"
+    ):
+        catbox.upload_image(path)
+
+
+def test_upload_reports_missing_file(tmp_path: Path):
+    with pytest.raises(RuntimeError, match="No se pudo leer la imagen"):
+        catbox.upload_image(tmp_path / "no-existe.png")
