@@ -401,7 +401,10 @@ class RichTextEditor(Gtk.Box):
     def _attach_image_widget(self, anchor: Gtk.TextChildAnchor, local_path: str | None = None) -> None:
         info = anchor.img
         view = _ImageView(info, local_path or self._local_images.get(info.src) or self._image_path(info.src))
-        click = Gtk.GestureClick()
+        click = Gtk.GestureClick(button=Gdk.BUTTON_PRIMARY)
+        # El TextView también atiende el clic (mueve el cursor) y, si reclama la secuencia antes, cancela la
+        # del hijo: el menú nunca llegaba a abrirse. Se reclama aquí, que es el widget más profundo.
+        click.connect("pressed", lambda gesture, *_args: gesture.set_state(Gtk.EventSequenceState.CLAIMED))
         click.connect("released", lambda *_args: self._edit_image(anchor, view))
         view.add_controller(click)
         self.text_view.add_child_at_anchor(view, anchor)
